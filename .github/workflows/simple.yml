@@ -11,6 +11,10 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+env:
+  UCX_TLS: self,sm,tcp
+  UCX_NET_DEVICES: lo
+
 jobs:
   test:
     runs-on: ubuntu-latest

@@ -36,7 +36,6 @@ Print = PETSc.Sys.Print
 
 reference_test_dir = Path(__file__).parent
 
-
 FIRST_THRESHOLD = 0.6110176
 # when the 2nd mode is slightly above the threshold (see caption of figure 5)
 SECOND_THRESHOLD = 0.895

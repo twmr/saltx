@@ -63,18 +63,18 @@ platforms = ["linux-64"]
 saltx = { path = ".", editable = true }
 
 [tool.pixi.dependencies]
-python = "3.12.*"
-fenics-dolfinx = "0.7.3.*"
-libopenblas = ">=0.3.33,<0.3.34"  # pinning required due to a bug in 0.3.34 (a single test fails in the CI)
-mpi4py = ">=3.1.6,<4"  # pinning required, because dolfinx=0.7.3 is not compatible with mpi4py 4.0
+python = "3.14.*"
+fenics-dolfinx = ">=0.11.0,<0.12"
+libopenblas = ">=0.3.33,<0.3.34"
+mpi4py = ">=4.1.2,<5"
 
-matplotlib-base = ">=3.10.0,<4"
-pandas = ">=3.0.2,<4"
-scipy = ">=1.17.0,<2"
-petsc = { version = "==3.20.6", build = "complex_*" }
+matplotlib-base = ">=3.11.2,<4"
+pandas = ">=3.1.2,<4"
+scipy = ">=1.18.1,<2"
+petsc = { version = ">=3.25.6,<4", build = "complex_*" }
 
 [tool.pixi.feature.test.dependencies]
-pytest = ">=9.0.3,<9.2"
+pytest = ">=9.2.0,<10"
 [tool.pixi.feature.test.tasks]
 # In the `test` env this only works when `--hide-plots` is passed on
 # the command line, because then the mpl backend is set to 'agg'. If
@@ -85,9 +85,8 @@ pytest = ">=9.0.3,<9.2"
 test = "pytest"
 
 [tool.pixi.feature.dev.dependencies]
-ipython = "*"
-matplotlib = ">=3.10.0,<4"
-mypy = ">=1.12.0,<2"
+ipython = ">=9.19.1,<10"
+matplotlib = ">=3.11.2,<4"
 
 [tool.pixi.environments]
 default = {features = [], solve-group = "default"}
