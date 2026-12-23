@@ -65,6 +65,7 @@ saltx = { path = ".", editable = true }
 [tool.pixi.dependencies]
 python = "3.12.*"
 fenics-dolfinx = "0.7.3.*"
+libopenblas = ">=0.3.33,<0.3.34"  # pinning required due to a bug in 0.3.34 (a single test fails in the CI)
 mpi4py = ">=3.1.6,<4"  # pinning required, because dolfinx=0.7.3 is not compatible with mpi4py 4.0
 
 matplotlib-base = ">=3.10.0,<4"
