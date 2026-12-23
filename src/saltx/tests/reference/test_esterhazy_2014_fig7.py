@@ -8,6 +8,7 @@ initio laser theory".
 
 See https://link.aps.org/doi/10.1103/PhysRevA.90.023816.
 """
+from __future__ import annotations
 
 import dataclasses
 import itertools
@@ -17,12 +18,14 @@ import time
 from collections import namedtuple
 from logging import getLogger
 from pathlib import Path
+from typing import TypedDict
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 import ufl
 from dolfinx import fem, mesh
+from dolfinx.fem import DirichletBC
 from dolfinx.io import XDMFFile
 from mpi4py import MPI
 from petsc4py import PETSc
@@ -79,6 +82,33 @@ class PumpStepResults:
 @dataclasses.dataclass()
 class PumpSweepResults:
     pump_step_results: list[PumpStepResults]
+
+
+class QuarterBoundaryConditions(TypedDict):
+    """All possible Boundary conditions for a quarter-circle
+
+    Attributes
+    ----------
+    full_dbc
+        only Dirichlet BCs
+    full_nbc
+        only Neumann BCs
+    mixed1
+        mix of DBC and NBC
+    mixed2
+        mix of DBC and NBC
+    """
+
+    full_dbc: list[DirichletBC]
+    full_nbc: list[DirichletBC]
+    mixed1: list[DirichletBC]
+    mixed2: list[DirichletBC]
+
+
+class NEVPMatrixCache(TypedDict):
+    L: PETSc.Mat | None
+    M: PETSc.Mat | None
+    Q: PETSc.Mat | None
 
 
 def real_const(V, real_value: float) -> fem.Constant:
@@ -153,7 +183,7 @@ def system():
         msh = fh.read_mesh(name="mcav")
     del fh
 
-    # TODO try to extract the relevant information (Physical Surfice "CAV") from the
+    # TODO try to extract the relevant information (Physical Surface "CAV") from the
     # gmsh file(s)
 
     # Copied from (def test_manual_integration_domains())
@@ -299,7 +329,8 @@ def solve_nevp_wrapper(
     invperm,
     dielec,
     pump,
-    bcs: dict[str, list],
+    matrix_cache: NEVPMatrixCache,
+    bcs: QuarterBoundaryConditions,
 ):
     u = ufl.TrialFunction(V)
     v = ufl.TestFunction(V)
@@ -309,15 +340,17 @@ def solve_nevp_wrapper(
         Mform = fem.form(dielec * inner(u, v) * dx)
         Qform = fem.form(pump * inner(u, v) * dx)
 
+    L, M, Q = matrix_cache["L"], matrix_cache["M"], matrix_cache["Q"]
+
     all_modes = []
     for bcs_name, local_bcs in bcs.items():
         assert isinstance(local_bcs, list)
         Print(f"------------> Now solving modes with bcs={bcs_name}")
 
         with tracer.span("assemble_matrices LMQ"):
-            L = assemble_form(Lform, local_bcs, name="L")
-            M = assemble_form(Mform, local_bcs, diag=0.0, name="M")
-            Q = assemble_form(Qform, local_bcs, diag=0.0, name="Q")
+            L = assemble_form(Lform, local_bcs, mat=L, name="L")
+            M = assemble_form(Mform, local_bcs, diag=0.0, mat=M, name="M")
+            Q = assemble_form(Qform, local_bcs, diag=0.0, mat=Q, name="Q")
 
         Print(
             f"{L.getSize()=},  DOF: {L.getInfo()['nz_used']}, MEM:"
@@ -343,22 +376,25 @@ def solve_nevp_wrapper(
                     bcs_name=bcs_name,
                 )
             )
-    evals = np.asarray([mode.k for mode in all_modes])
 
-    sorted_evals = np.sort_complex(evals)
+    matrix_cache.update({"L": L, "M": M, "Q": Q})
+
+    evals = [(mode.bcs_name, mode.k) for mode in all_modes]
+    sorted_evals = list(sorted(evals, key=lambda x: (x[1].real, x[1].imag)))
+
     Print("lam (including all bcs)")
-    Print("        lam     ")
-    Print("-----------------")
-    for _lam in sorted_evals:
-        Print(f" {_lam.real:9f}{_lam.imag:+9f} j")
+    Print("                 lam")
+    Print("-------------------------------------")
+    for bcs_name, _lam in sorted_evals:
+        Print(f" {_lam.real:9f}{_lam.imag:+9f} j [{bcs_name}]")
 
     Print("lam (including all bcs) above real axis")
-    Print("        lam     ")
-    Print("-----------------")
-    for _lam in sorted_evals:
+    Print("                 lam")
+    Print("-------------------------------------")
+    for bcs_name, _lam in sorted_evals:
         if _lam.imag < 0:
             continue
-        Print(f" {_lam.real:9f}{_lam.imag:+9f} j")
+        Print(f" {_lam.real:9f}{_lam.imag:+9f} j [{bcs_name}]")
 
     return all_modes, evals
 
@@ -404,7 +440,7 @@ def find_pairs(
             yield ModePair(mode1.k, k_rel_err, mode1, mode2)
 
 
-def create_bcs_on_quarter_mesh(system_quarter) -> dict[str, list]:
+def create_bcs_on_quarter_mesh(system_quarter) -> QuarterBoundaryConditions:
     """Create the BCs for the different symmetries of a quarter mesh."""
 
     def on_outer_boundary(x):
@@ -536,6 +572,7 @@ def determine_circulating_mode_at_D0(
     """Determine the eigenmodes on the quarter mesh and then create circulating
     modes on the full circle mesh."""
 
+    matrix_cache = {"L": None, "M": None, "Q": None}
     modes, _ = solve_nevp_wrapper(
         system_quarter.ka,
         system_quarter.gt,
@@ -544,6 +581,7 @@ def determine_circulating_mode_at_D0(
         system_quarter.invperm,
         system_quarter.dielec,
         real_const(system_quarter.V, D0) * system_quarter.pump_profile,
+        matrix_cache,
         bcs=create_bcs_on_quarter_mesh(system_quarter),
     )
 
@@ -1129,6 +1167,7 @@ def test_evaltraj(system, system_quarter, infra):
     D0_range = np.linspace(0.05, 0.2, 4)
 
     vals = []
+    matrix_cache = {"L": None, "M": None, "Q": None}
     for D0 in D0_range:
         Print(f"--> {D0=}")
         D0_constant.value = D0
@@ -1140,6 +1179,7 @@ def test_evaltraj(system, system_quarter, infra):
             system_quarter.invperm,
             system_quarter.dielec,
             D0_constant * system_quarter.pump_profile,
+            matrix_cache,
             bcs,
         )
         evals = np.asarray([m.k for m in modes])
