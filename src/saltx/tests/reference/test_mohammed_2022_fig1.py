@@ -25,7 +25,6 @@ from saltx.nonlasing import NonLasingInitialX, NonLasingLinearProblem
 
 log = logging.getLogger(__name__)
 
-
 # CMT theory (red line in plot)
 cmt_refdata = np.array(
     [
