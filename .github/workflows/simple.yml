@@ -25,6 +25,7 @@ jobs:
         with:
           pixi-version: v0.87.0
           cache: true
+      - run: pixi run --environment test bash build.sh
       - run: pixi run --environment test test -s --log-cli-level DEBUG --hide-plots
       - uses: actions/upload-artifact@v4
         with:
