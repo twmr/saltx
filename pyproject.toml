@@ -64,7 +64,6 @@ saltx = { path = ".", editable = true }
 
 [tool.pixi.dependencies]
 python = "3.12.*"
-fenics-dolfinx = "0.7.3.*"
 libopenblas = ">=0.3.33,<0.3.34"  # pinning required due to a bug in 0.3.34 (a single test fails in the CI)
 mpi4py = ">=3.1.6,<4"  # pinning required, because dolfinx=0.7.3 is not compatible with mpi4py 4.0
 
@@ -72,6 +71,18 @@ matplotlib-base = ">=3.10.0,<4"
 pandas = ">=3.0.2,<4"
 scipy = ">=1.17.0,<2"
 petsc = { version = "==3.20.6", build = "complex_*" }
+slepc = { version = "==3.20.2", build = "complex_*" }
+cmake = ">=4.5.1,<5"
+ninja = ">=1.13.2,<2"
+gxx = ">=16.2.0,<16.3"
+pip = ">=26.3.1,<27"
+scikit-build-core = ">=1.2.1,<2"
+#nanobind = ">=3.1.0,<4"
+nanobind = ">=2.13.0,<2.14.0"
+pugixml = ">=1.15,<2"
+spdlog = ">=1.17.0,<2"
+libboost-devel = ">=1.93.0,<2"
+pybind11 = ">=3.1.0,<4"
 
 [tool.pixi.feature.test.dependencies]
 pytest = ">=9.0.3,<9.2"
