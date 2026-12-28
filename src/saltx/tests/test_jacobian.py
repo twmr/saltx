@@ -43,15 +43,16 @@ def test_create_salt_jacobian_block_matrix(nmodes):
     mesh = dolfinx.mesh.create_unit_interval(MPI.COMM_WORLD, 5)
 
     V = fem.functionspace(mesh, ("Lagrange", 1))
-    tstf = ufl.TestFunction(V)
-    trif = ufl.TrialFunction(V)
-    dFRe_dv = inner(trif, tstf) * dx
-    dFRe_dw = inner(trif, tstf) * dx
-    dFIm_dv = inner(trif, tstf) * dx
-    dFIm_dw = inner(trif, tstf) * dx
+    Ws = [V.clone() for _ in range(nmodes * 2)]
+    tstf = [ufl.TestFunction(W) for W in Ws]
+    trif = [ufl.TrialFunction(W) for W in Ws]
 
-    form_list = [[dFRe_dv, dFRe_dw] * nmodes, [dFIm_dv, dFIm_dw] * nmodes] * nmodes
-    form_array = fem.form(form_list)
+    form_array = fem.form(
+        [
+            [inner(trif[j], tstf[i]) * ufl.dx for j in range(2 * nmodes)]
+            for i in range(2 * nmodes)
+        ]
+    )
 
     block_mat = create_matrix(form_array)
     fem.petsc.assemble_matrix(
@@ -78,25 +79,25 @@ def test_create_salt_jacobian_block_matrix(nmodes):
             == np.array(
                 [
                     0,
-                    12,
+                    16,
                     28,
                     44,
                     60,
                     76,
                     88,
-                    100,
+                    104,
                     116,
                     132,
                     148,
                     164,
                     176,
-                    188,
+                    192,
                     204,
                     220,
                     236,
                     252,
                     264,
-                    276,
+                    280,
                     292,
                     308,
                     324,
@@ -115,7 +116,7 @@ def test_create_salt_jacobian_block_matrix(nmodes):
     assert (
         rows_ind
         == np.array(
-            [0, 6, 14, 22, 30, 38, 44, 50, 58, 66, 74, 82, 88, 95, 102],
+            [0, 8, 14, 22, 30, 38, 44, 52, 58, 66, 74, 82, 88, 95, 102],
             dtype=np.int32,
         )
     ).all()
@@ -126,22 +127,22 @@ def test_create_salt_jacobian_block_matrix(nmodes):
             [
                 0,
                 1,
-                6,
-                7,
-                12,
-                13,
-                0,
-                1,
                 2,
                 6,
                 7,
                 8,
                 12,
                 13,
+                0,
                 1,
+                6,
+                7,
+                12,
+                13,
+                0,
                 2,
                 3,
-                7,
+                6,
                 8,
                 9,
                 12,
@@ -170,22 +171,22 @@ def test_create_salt_jacobian_block_matrix(nmodes):
                 13,
                 0,
                 1,
-                6,
-                7,
-                12,
-                13,
-                0,
-                1,
                 2,
                 6,
                 7,
                 8,
                 12,
                 13,
+                0,
                 1,
+                6,
+                7,
+                12,
+                13,
+                0,
                 2,
                 3,
-                7,
+                6,
                 8,
                 9,
                 12,

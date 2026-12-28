@@ -643,7 +643,7 @@ class NonLinearProblem:
         except KeyError:
             with Timer(log.warning, "creation of sparse dF_dvw matrix and vectors"):
                 with tracer.span("creating MatVecCollection", nmodes=nmodes):
-                    mat_dF_dvw = create_matrix(a_form_array, kind=PETSc.Vec.Type.MPI)
+                    mat_dF_dvw = create_matrix(a_form_array)
                     vec_F_petsc = create_vector(
                         extract_function_spaces(F_components), kind=PETSc.Vec.Type.MPI
                     )
@@ -766,7 +766,7 @@ class NonLinearProblem:
         )
 
         with Timer(log.debug, "create_A"):
-            block_mat = create_matrix(form_array, kind=PETSc.Vec.Type.MPI)
+            block_mat = create_matrix(form_array)
 
             block_mat.zeroEntries()  # not sure if this is really needed
 
