@@ -107,7 +107,7 @@ class NonLasingLinearProblem:
             self.vec_F_petsc = create_vector(
                 extract_function_spaces(self.form_Sb), kind=PETSc.Vec.Type.MPI
             )
-            self.mat_dF_du = create_matrix(self.form_dFdu, kind=PETSc.Vec.Type.MPI)
+            self.mat_dF_du = create_matrix(self.form_dFdu)
             self.vec_dF_dk = create_vector(
                 extract_function_spaces(self.form_dFdk), kind=PETSc.Vec.Type.MPI
             )
