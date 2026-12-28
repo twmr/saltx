@@ -766,23 +766,20 @@ class NonLinearProblem:
         )
 
         with Timer(log.debug, "create_A"):
-            block_mat = create_matrix(form_array)
+            mat = create_matrix(form_array)
 
-            block_mat.zeroEntries()  # not sure if this is really needed
+            mat.zeroEntries()  # not sure if this is really needed
 
             assemble_matrix(
-                block_mat,
+                mat,
                 form_array,
                 bcs=[],
                 diag=1.0,
             )
-            block_mat.assemble()
+            mat.assemble()
 
             with Timer(log.debug, "create_salt_jacobian"):
-                A = jacobian.create_salt_jacobian_block_matrix(
-                    block_mat,
-                    nmodes=nmodes,
-                )
+                A = jacobian.create_salt_jacobian_block_matrix(mat, nmodes=nmodes)
                 log.debug(f"[Newton] for {nmodes=}: {A.getSizes()[0]=}")
         return A
 

@@ -54,19 +54,19 @@ def test_create_salt_jacobian_block_matrix(nmodes):
         ]
     )
 
-    block_mat = create_matrix(form_array)
+    mat = create_matrix(form_array)
     fem.petsc.assemble_matrix(
-        block_mat,
+        mat,
         form_array,
         bcs=[],
         diag=1.0,
     )
-    block_mat.assemble()
+    mat.assemble()
 
     nfem = 12
-    assert block_mat.getSize() == (nfem * nmodes, nfem * nmodes)
+    assert mat.getSize() == (nfem * nmodes, nfem * nmodes)
 
-    A = create_salt_jacobian_block_matrix(block_mat, nmodes=nmodes)
+    A = create_salt_jacobian_block_matrix(mat, nmodes=nmodes)
     assert A.getSize() == ((nfem + 2) * nmodes, (nfem + 2) * nmodes)
 
     rows_ind, cols, _ = A.getValuesCSR()

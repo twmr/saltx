@@ -193,9 +193,9 @@ def assemble_salt_jacobian_block_matrix(
 
         raise ValueError("END")
 
-    def insert_values(target_matrix, block_matrix, row_offset, col_offset):
+    def insert_values(target_matrix, matrix, row_offset, col_offset):
         t_getcsr = time.monotonic()
-        rows_ind, cols, values = block_matrix.getValuesCSR()
+        rows_ind, cols, values = matrix.getValuesCSR()
         log.debug(f"getValuesCSR call took {_elapsed(t_getcsr)}ms")
 
         cols_to = cols + col_offset
