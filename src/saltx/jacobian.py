@@ -143,7 +143,7 @@ def create_salt_jacobian_block_matrix(dF_dvw: PETSc.Mat, nmodes: int = 1) -> PET
     with Timer(print, "createAIJ"):
         A = PETSc.Mat().createAIJWithArrays(
             (N, N),
-            (final_rows_ind, final_cols, final_values),
+            (final_rows_ind, final_cols, final_values),  # ty: ignore[invalid-argument-type]
         )
         A.zeroEntries()
     return A
@@ -231,16 +231,16 @@ def assemble_salt_jacobian_block_matrix(
         col_idx = 2 * n * nmodes + 2 * kidx
         A.setValues(
             range(2 * n * nmodes),
-            col_idx,
-            dF_dk.array.real,
+            col_idx,  # ty: ignore[invalid-argument-type]
+            dF_dk.array.real,  # ty: ignore[invalid-argument-type]
             addv=addv,
         )
     for sidx, dF_ds in enumerate(dFReIm_ds_seq):
         col_idx = 2 * n * nmodes + 2 * sidx + 1
         A.setValues(
             range(2 * n * nmodes),
-            col_idx,
-            dF_ds.array.real,
+            col_idx,  # ty: ignore[invalid-argument-type]
+            dF_ds.array.real,  # ty: ignore[invalid-argument-type]
             addv=addv,
         )
 
@@ -296,12 +296,12 @@ def assemble_complex_singlemode_jacobian_matrix(
     _idx = _idx + len(rows_ind)
     rows_ind_to[_idx:] = len(values)
 
-    A.setValuesCSR(rows_ind_to, cols_to, values, addv=PETSc.InsertMode.ADD)
+    A.setValuesCSR(rows_ind_to, cols_to, values, addv=PETSc.InsertMode.ADD)  # ty: ignore[invalid-argument-type]
 
     # column vectors
     A.setValues(
         range(n),
-        n,
+        n,  # ty: ignore[invalid-argument-type]
         dF_dk,
         addv=PETSc.InsertMode.ADD,
     )

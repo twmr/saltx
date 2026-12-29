@@ -55,6 +55,15 @@ known-first-party = ["saltx"]
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
 
+[tool.ty.src]
+exclude = ["src/saltx/tests/**"]
+
+[tool.ty.analysis]
+# Ignore missing optional external dependencies
+allowed-unresolved-imports = [
+    "pyvista",
+]
+
 [tool.pixi.workspace]
 channels = ["conda-forge"]
 platforms = ["linux-64"]

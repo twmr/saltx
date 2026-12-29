@@ -36,10 +36,10 @@ def check_vector_real(vector: PETSc.Vec, nmodes: int, threshold: float = 1e-17):
     assert 2 * nmodes * (n + 1) == N
 
     array = vector.getArray()
-    assert abs(array.imag).max() < 1e-15, (
+    assert abs(array.imag).max() < 1e-15, (  # ty: ignore[invalid-argument-type]
         f"The imag.max of a real vector (size={N}) is "
-        f"{abs(array.imag).max()} (at index "
-        f"{abs(array.imag).argmax()}) "
+        f"{abs(array.imag).max()} (at index "  # ty: ignore[invalid-argument-type]
+        f"{abs(array.imag).argmax()}) "  # ty: ignore[no-matching-overload]
     )
 
 
@@ -49,8 +49,8 @@ def check_matrix_real(matrix: PETSc.Mat, nmodes: int, threshold: float = 1e-17):
     assert 2 * nmodes * (n + 1) == N
 
     _, _, array = matrix.getValuesCSR()
-    assert abs(array.imag).max() < 1e-15, (
-        f"The imag.max of a real matrix (size={N}x{N}) is {abs(array.imag).max()}"
+    assert abs(array.imag).max() < 1e-15, (  # ty: ignore[invalid-argument-type]
+        f"The imag.max of a real matrix (size={N}x{N}) is {abs(array.imag).max()}"  # ty: ignore[invalid-argument-type]
     )
 
 
@@ -64,10 +64,10 @@ def extract_newton_mode_infos(
 
     array = vector.getArray()
     if real_sanity_check:
-        assert abs(array.imag).max() < 1e-15, (
+        assert abs(array.imag).max() < 1e-15, (  # ty: ignore[invalid-argument-type]
             f"The imag.max of a real vector (size={N}) is "
-            f"{abs(array.imag).max()} (at index "
-            f"{abs(array.imag).argmax()}) "
+            f"{abs(array.imag).max()} (at index "  # ty: ignore[invalid-argument-type]
+            f"{abs(array.imag).argmax()}) "  # ty: ignore[no-matching-overload]
         )
     array = array.real
 
@@ -119,10 +119,12 @@ def fill_vector_with_modeinfos(
 
     for i, modeinfo in enumerate(modeinfos):
         vector.setValues(
-            range(size_reim * i, size_reim * (i + 1) - n), modeinfo.re_array
+            range(size_reim * i, size_reim * (i + 1) - n),
+            modeinfo.re_array,  # ty: ignore[invalid-argument-type]
         )
         vector.setValues(
-            range(size_reim * (i + 1) - n, size_reim * (i + 1)), modeinfo.im_array
+            range(size_reim * (i + 1) - n, size_reim * (i + 1)),
+            modeinfo.im_array,  # ty: ignore[invalid-argument-type]
         )
         vector.setValue(startidx_of_k_and_s + 2 * i, modeinfo.k)
         vector.setValue(startidx_of_k_and_s + 2 * i + 1, modeinfo.s)

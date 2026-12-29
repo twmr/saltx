@@ -158,7 +158,7 @@ class NonLinearProblem:
         def dGk_dk(k):
             return -2 * (k - ka) / ((k - ka) ** 2 + gt**2) * Gk(k)  # p. 116
 
-        sht = sum(Gk(k) * s**2 * abs(b) ** 2 for (b, k, s) in modes_data)
+        sht = sum(Gk(k) * s**2 * abs(b) ** 2 for (b, k, s) in modes_data)  # ty: ignore[invalid-argument-type]
 
         curl = self._curl
         mult = self._mult
@@ -569,7 +569,7 @@ class NonLinearProblem:
         with Timer(log.debug, "Calling fem.form(F)"):
             F_components = fem.form(F_components)
         with Timer(log.debug, "Calling fem.form(a)"):
-            a_form_array = fem.form(a_form_array)
+            a_form_array = fem.form(a_form_array)  # ty: ignore[no-matching-overload]
         with Timer(log.debug, "Creating fem.form s for dF/dk dF/ds"):
             dF_dk_seq = fem.form([x for x in dF_dk_seq])
             dF_ds_seq = fem.form([x for x in dF_ds_seq])
@@ -615,7 +615,7 @@ class NonLinearProblem:
 
         etbm1s = []
 
-        bcscalar = PETSc.ScalarType(0)
+        bcscalar = PETSc.ScalarType(0)  # ty: ignore[not-callable]
 
         bcdofs_seq = [bc._cpp_object.dof_indices()[0] for bc in bcs]
         # we have to add the same BC for the subspaces self.Ws, because this is required

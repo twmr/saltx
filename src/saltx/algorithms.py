@@ -119,7 +119,7 @@ class Evaluator:
         self.femfunction.x.array[:] = (
             mode if isinstance(mode, np.ndarray) else mode.array
         )
-        return self.femfunction.eval(self.points_on_proc, self.cells).flatten()
+        return self.femfunction.eval(self.points_on_proc, self.cells).flatten()  # ty: ignore[invalid-argument-type]
 
 
 def get_nevp_modes(
@@ -206,7 +206,7 @@ def get_nevp_modes(
 
     RG.setType(SLEPc.RG.Type.ELLIPSE)
     Print(f"RG params: {nevp_inputs.rg_params}")
-    RG.setEllipseParameters(*nevp_inputs.rg_params)
+    RG.setEllipseParameters(*nevp_inputs.rg_params)  # ty: ignore[missing-argument]
 
     nep.setFromOptions()
 
@@ -233,12 +233,12 @@ def get_nevp_modes(
     for i in range(nconv):
         _lam = nep.getEigenpair(i, x)
         res = nep.computeError(i)
-        mode = x.getArray().copy()
+        mode = x.getArray().copy()  # ty: ignore[missing-union-attribute]
 
         dof_at_maximum = np.abs(mode).argmax()
         val_maximum = mode[np.abs(mode).argmax()]
         Print(
-            f" {_lam.real:9f}{_lam.imag:+9f} j {res:12g}   "
+            f" {_lam.real:9f}{_lam.imag:+9f} j {res:12g}   "  # ty: ignore[missing-attribute]
             f"{val_maximum.real:2g} j {val_maximum.imag:2g}"
         )
 
@@ -247,7 +247,7 @@ def get_nevp_modes(
         modes.append(
             NEVPNonLasingMode(
                 array=mode,
-                k=_lam,
+                k=_lam,  # ty: ignore[invalid-argument-type]
                 error=res,
                 bcs_name=bcs_name,
                 bcs=nevp_inputs.bcs or [],
@@ -433,7 +433,7 @@ def _refine_modes(
             k=minfo.k,
             s=minfo.s,
             # D0=nlp.D0,
-            dof_at_maximum=minfo.dof_at_maximum,
+            dof_at_maximum=minfo.dof_at_maximum,  # ty: ignore[invalid-argument-type]
             converged=converged,
             setup_time=0,  # tsetup_end - tsetup_start,
             computation_time=computation_time,
@@ -465,7 +465,7 @@ def constant_pump_algorithm(
         # I think this criterion is not good enough for the 1D slab system used in the
         # Generalizations paper (Fig 3) due to the complicated eigenvalue trajectories
         # (function of D0)
-        mode = modes[evals.imag.argmax()]
+        mode = modes[evals.imag.argmax()]  # ty: ignore[no-matching-overload]
         if active_modes == 1:
             if mode.k.imag < -1e-10:
                 # no mode above threshold found
@@ -504,7 +504,7 @@ def constant_pump_algorithm(
         nlp.update_b_and_k_for_forms(refined_modes)
         Q = nevp_inputs.Q
         Q.zeroEntries()
-        fem.petsc.assemble_matrix(
+        fem.petsc.assemble_matrix(  # ty: ignore[possibly-missing-submodule]
             Q, nlp.get_Q_hbt_form(active_modes), bcs=mode.bcs, diag=0.0
         )
         Q.assemble()
@@ -533,7 +533,7 @@ def constant_pump_algorithm(
         minfos = [
             # The modes have to be normalized
             newtils.NewtonModeInfo(
-                k=mode.k,
+                k=mode.k,  # ty: ignore[invalid-argument-type]
                 s=s_init,
                 re_array=mode.array.real,
                 im_array=mode.array.imag,

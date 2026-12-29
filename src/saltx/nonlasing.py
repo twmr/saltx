@@ -105,11 +105,13 @@ class NonLasingLinearProblem:
         # the Newton method.
         with tracer.span("Create initial matrix/vectors for J & F"):
             self.vec_F_petsc = create_vector(
-                extract_function_spaces(self.form_Sb), kind=PETSc.Vec.Type.MPI
+                extract_function_spaces(self.form_Sb),  # ty: ignore[invalid-argument-type]
+                kind=PETSc.Vec.Type.MPI,
             )
             self.mat_dF_du = create_matrix(self.form_dFdu)
             self.vec_dF_dk = create_vector(
-                extract_function_spaces(self.form_dFdk), kind=PETSc.Vec.Type.MPI
+                extract_function_spaces(self.form_dFdk),  # ty: ignore[invalid-argument-type]
+                kind=PETSc.Vec.Type.MPI,
             )
 
     def _demo_check_solutions(self, x: PETSc.Vec) -> None:
@@ -145,7 +147,7 @@ class NonLasingLinearProblem:
         F_petsc = self.vec_F_petsc
         with Timer(print, "ass linear form F"):
             ass_linear_form_into_vec(F_petsc, fem.form(Sb), self.bcs)
-        print(f"norm F_petsc {F_petsc.norm(0)}")
+        print(f"norm F_petsc {F_petsc.norm(0)}")  # ty: ignore[invalid-argument-type]
 
     def assemble_F_and_J(
         self, L: PETSc.Vec, A: PETSc.Mat, x: PETSc.Vec, dof_at_maximum: int
@@ -169,7 +171,7 @@ class NonLasingLinearProblem:
         F_petsc = self.vec_F_petsc
         with Timer(print, "ass linear form F"):
             ass_linear_form_into_vec(F_petsc, self.form_Sb, self.bcs)
-        print(f"norm F_petsc {F_petsc.norm(0)}")
+        print(f"norm F_petsc {F_petsc.norm(0)}")  # ty: ignore[invalid-argument-type]
 
         etbm1 = b.x.petsc_vec.getValue(dof_at_maximum) - 1
         if abs(etbm1) > 1e-12:
@@ -178,10 +180,12 @@ class NonLasingLinearProblem:
         # S b = L.sub(0)
         # e^T b - 1 = L.sub(1)
 
-        L.setValues(range(self.n), F_petsc)
+        breakpoint()
+
+        L.setValues(range(self.n), F_petsc)  # ty: ignore[invalid-argument-type]
         L.setValue(self.n, etbm1)
 
-        print(f"current norm of F: {L.norm(0)}")
+        print(f"current norm of F: {L.norm(0)}")  # ty: ignore[invalid-argument-type]
 
         with Timer(print, "ass bilinear form dF/du"):
             ass_bilinear_form(
@@ -252,9 +256,9 @@ class NonLasingLinearProblem:
         self.form_dFdu = fem.form(dFdu)
 
     def create_A(self):
-        A = PETSc.Mat().create(MPI.COMM_WORLD)
+        A = PETSc.Mat().create(MPI.COMM_WORLD)  # ty: ignore[invalid-argument-type]
         N = self.n + 1
-        A.setSizes([N, N])
+        A.setSizes([N, N])  # ty: ignore[invalid-argument-type]
         A.setUp()
         return A
 
@@ -270,7 +274,7 @@ class NonLasingLinearProblem:
 class NonLasingInitialX:
     vec: PETSc.Vec
     dof_at_maximum: int
-    bcs: list[dirichletbc]
+    bcs: list[dirichletbc]  # ty: ignore[invalid-type-form]
 
     @property
     def k(self) -> complex:

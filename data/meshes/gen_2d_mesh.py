@@ -4,8 +4,8 @@ from pathlib import Path
 
 # The Python API is entirely defined in the `gmsh.py' module (which contains the full
 # documentation of all the functions in the API):
-import gmsh
-from dolfinx.io import XDMFFile, gmshio
+import gmsh  # ty: ignore[import-not-found]
+from dolfinx.io import XDMFFile, gmshio  # ty: ignore[missing-module-member]
 from mpi4py import MPI
 
 geodir = Path(__file__).parent

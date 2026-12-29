@@ -23,9 +23,9 @@ def assemble_form(form, bcs, diag=1.0, mat=None, name=""):
     suffix = ", new matrix" if mat is None else ", existing matrix"
     with Timer(log.info, f"assemble_matrix {name}{suffix}"):
         if mat is None:
-            mat = fem.petsc.assemble_matrix(fform, bcs=bcs, diag=diag)
+            mat = fem.petsc.assemble_matrix(fform, bcs=bcs, diag=diag)  # ty: ignore[possibly-missing-submodule]
         else:
             mat.zeroEntries()
-            fem.petsc.assemble_matrix(mat, fform, bcs=bcs, diag=diag)
+            fem.petsc.assemble_matrix(mat, fform, bcs=bcs, diag=diag)  # ty: ignore[possibly-missing-submodule]
         mat.assemble()
     return mat

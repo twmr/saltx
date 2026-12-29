@@ -84,7 +84,7 @@ def plot_parametrized_ciss_eigenvalues(
     norm = CNormalize(C.min(), C.max())
 
     sc = ax.scatter(X, Y, c=C, norm=norm, marker="x", label="eigenvalues")
-    cbar = ax.get_figure().colorbar(sc, ax=ax)
+    cbar = ax.get_figure().colorbar(sc, ax=ax)  # ty: ignore[missing-union-attribute]
     cbar.set_label(parametername, loc="top")
 
     plot_ellipse(ax, rg_params)
