@@ -550,8 +550,8 @@ def newton(
     nllp: NonLasingLinearProblem,
     nlL,
     nlA,
-    initial_x,
-    delta_x,
+    initial_x: PETSc.Vec,
+    delta_x: PETSc.Vec,
     solver,
     initial_dof_at_maximum: int,
     bcs,
@@ -588,7 +588,7 @@ def newton(
             solver.solve(nlL, delta_x)
 
         relaxation_param = 1.0
-        initial_x += delta_x * relaxation_param
+        initial_x.axpy(relaxation_param, delta_x)
 
         cur_k = initial_x.getValue(n)
         Print(f"DELTA k: {delta_x.getValue(n)}")
@@ -596,7 +596,7 @@ def newton(
         i += 1
 
         # Compute norm of update
-        correction_norm = delta_x.norm(0)
+        correction_norm = typing.cast(float, delta_x.norm(PETSc.NormType.NORM_1))
 
         newton_steps.append((cur_k, correction_norm, time.monotonic() - tstart))
 
