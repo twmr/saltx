@@ -180,8 +180,6 @@ class NonLasingLinearProblem:
         # S b = L.sub(0)
         # e^T b - 1 = L.sub(1)
 
-        breakpoint()
-
         L.setValues(range(self.n), F_petsc)  # ty: ignore[invalid-argument-type]
         L.setValue(self.n, etbm1)
 
