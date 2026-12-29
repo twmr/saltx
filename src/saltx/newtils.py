@@ -5,6 +5,7 @@
 # SPDX-License-Identifier:    LGPL-3.0-or-later
 
 import dataclasses
+from collections.abc import Sequence
 
 import numpy as np
 from petsc4py import PETSc
@@ -114,7 +115,7 @@ def extract_k_and_s(
 
 
 def fill_vector_with_modeinfos(
-    vector: PETSc.Vec, modeinfos: list[NewtonModeInfo]
+    vector: PETSc.Vec, modeinfos: Sequence[NewtonModeInfo]
 ) -> None:
     N = vector.getSize()
     nmodes = len(modeinfos)

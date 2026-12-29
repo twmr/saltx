@@ -147,7 +147,7 @@ class NonLasingLinearProblem:
         F_petsc = self.vec_F_petsc
         with Timer(print, "ass linear form F"):
             ass_linear_form_into_vec(F_petsc, fem.form(Sb), self.bcs)
-        print(f"norm F_petsc {F_petsc.norm(0)}")  # ty: ignore[invalid-argument-type]
+        print(f"norm F_petsc {F_petsc.norm(PETSc.NormType.NORM_1)}")
 
     def assemble_F_and_J(
         self, L: PETSc.Vec, A: PETSc.Mat, x: PETSc.Vec, dof_at_maximum: int
@@ -171,7 +171,7 @@ class NonLasingLinearProblem:
         F_petsc = self.vec_F_petsc
         with Timer(print, "ass linear form F"):
             ass_linear_form_into_vec(F_petsc, self.form_Sb, self.bcs)
-        print(f"norm F_petsc {F_petsc.norm(0)}")  # ty: ignore[invalid-argument-type]
+        print(f"norm F_petsc {F_petsc.norm(PETSc.NormType.NORM_1)}")
 
         etbm1 = b.x.petsc_vec.getValue(dof_at_maximum) - 1
         if abs(etbm1) > 1e-12:
@@ -183,7 +183,7 @@ class NonLasingLinearProblem:
         L.setValues(range(self.n), F_petsc)  # ty: ignore[invalid-argument-type]
         L.setValue(self.n, etbm1)
 
-        print(f"current norm of F: {L.norm(0)}")  # ty: ignore[invalid-argument-type]
+        print(f"current norm of F: {L.norm(PETSc.NormType.NORM_1)}")
 
         with Timer(print, "ass bilinear form dF/du"):
             ass_bilinear_form(
@@ -253,17 +253,17 @@ class NonLasingLinearProblem:
 
         self.form_dFdu = fem.form(dFdu)
 
-    def create_A(self):
+    def create_A(self) -> PETSc.Mat:
         A = PETSc.Mat().create(MPI.COMM_WORLD)  # ty: ignore[invalid-argument-type]
         N = self.n + 1
         A.setSizes([N, N])  # ty: ignore[invalid-argument-type]
         A.setUp()
         return A
 
-    def create_L(self):
+    def create_L(self) -> PETSc.Vec:
         return PETSc.Vec().createSeq(self.n + 1)
 
-    def create_dx(self):
+    def create_dx(self) -> PETSc.Vec:
         # n_fem (complex-valued) entries for b, 1 for k
         return PETSc.Vec().createSeq(self.n + 1)
 

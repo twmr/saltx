@@ -9,11 +9,14 @@ import dataclasses
 import logging
 import time
 import typing
+from collections.abc import Sequence
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 from dolfinx import fem, geometry
 from dolfinx.fem import DirichletBC
+from dolfinx.fem.petsc import assemble_matrix
 from petsc4py import PETSc
 from slepc4py import SLEPc
 
@@ -65,7 +68,7 @@ class NEVPNonLasingModeRealK:  # The newton modes (above the threshold)
 class NEVPInputs:
     gt: float
     ka: float
-    rg_params: tuple[float]
+    rg_params: tuple[float, float, float]
     L: PETSc.Mat
     M: PETSc.Mat
     # cold cavity dielectric loss term
@@ -106,12 +109,13 @@ class Evaluator:
             msh, cell_candidates, npoints.T
         )
         for i, point in enumerate(npoints.T):
-            if len(colliding_cells.links(i)) > 0:
+            links: npt.NDArray[np.int32] = colliding_cells.links(i)
+            if len(links) > 0:
                 points_on_proc.append(point)
-                cells.append(colliding_cells.links(i)[0])
+                cells.append(links[0])
 
         self.points_on_proc = np.array(points_on_proc, dtype=np.float64)
-        self.cells = cells
+        self.cells = np.array(cells, dtype=np.int32)
 
         self.femfunction = fem.Function(V)
 
@@ -119,7 +123,7 @@ class Evaluator:
         self.femfunction.x.array[:] = (
             mode if isinstance(mode, np.ndarray) else mode.array
         )
-        return self.femfunction.eval(self.points_on_proc, self.cells).flatten()  # ty: ignore[invalid-argument-type]
+        return self.femfunction.eval(self.points_on_proc, self.cells).flatten()
 
 
 def get_nevp_modes(
@@ -206,7 +210,7 @@ def get_nevp_modes(
 
     RG.setType(SLEPc.RG.Type.ELLIPSE)
     Print(f"RG params: {nevp_inputs.rg_params}")
-    RG.setEllipseParameters(*nevp_inputs.rg_params)  # ty: ignore[missing-argument]
+    RG.setEllipseParameters(*nevp_inputs.rg_params)
 
     nep.setFromOptions()
 
@@ -224,21 +228,22 @@ def get_nevp_modes(
     Print(f"Number of converged eigenpairs {nconv}")
     assert nconv
 
-    x = L.createVecs("right")
+    x = typing.cast(PETSc.Vec, L.createVecs("right"))
 
     modes = []
     Print()
     Print("        lam              ||T(lam)x||  m[norm_idx]")
     Print("----------------- ------------------ ------------")
     for i in range(nconv):
-        _lam = nep.getEigenpair(i, x)
+        # TODO the return type of getEigenpair in the slepc repo is wrong - fix it
+        lam = typing.cast(complex, nep.getEigenpair(i, x))
         res = nep.computeError(i)
-        mode = x.getArray().copy()  # ty: ignore[missing-union-attribute]
+        mode = x.getArray().copy()
 
         dof_at_maximum = np.abs(mode).argmax()
         val_maximum = mode[np.abs(mode).argmax()]
         Print(
-            f" {_lam.real:9f}{_lam.imag:+9f} j {res:12g}   "  # ty: ignore[missing-attribute]
+            f" {lam.real:9f}{lam.imag:+9f} j {res:12g}   "
             f"{val_maximum.real:2g} j {val_maximum.imag:2g}"
         )
 
@@ -247,7 +252,7 @@ def get_nevp_modes(
         modes.append(
             NEVPNonLasingMode(
                 array=mode,
-                k=_lam,  # ty: ignore[invalid-argument-type]
+                k=lam,
                 error=res,
                 bcs_name=bcs_name,
                 bcs=nevp_inputs.bcs or [],
@@ -260,14 +265,14 @@ def get_nevp_modes(
 
 
 def refine_modes(
-    modeinfos,
+    modeinfos: Sequence[newtils.NewtonModeInfo],
     bcs,
     solver,
     nlp,
     nlA,
     nlL,
-    delta_x,
-    initial_x,
+    delta_x: PETSc.Vec,
+    initial_x: PETSc.Vec,
     fail_early=False,
 ):
     if fail_early:
@@ -322,15 +327,15 @@ def refine_modes(
 
 
 def _refine_modes(
-    modeinfos,
+    modeinfos: Sequence[newtils.NewtonModeInfo],
     bcs,
     solver,
     nlp,
     nlA,
     nlL,
-    delta_x,
-    initial_x,
-    relaxation_parameter,
+    delta_x: PETSc.Vec,
+    initial_x: PETSc.Vec,
+    relaxation_parameter: float,
 ):
     nmodes = len(modeinfos)
     newtils.fill_vector_with_modeinfos(initial_x, modeinfos)
@@ -392,7 +397,7 @@ def _refine_modes(
         i += 1
 
         # Compute norm of update
-        correction_norm = delta_x.norm(0)
+        correction_norm = typing.cast(float, delta_x.norm(PETSc.NormType.NORM_1))
 
         newton_steps.append(
             cur_k + cur_s + [correction_norm, time.monotonic() - tstart]
@@ -508,9 +513,7 @@ def constant_pump_algorithm(
         nlp.update_b_and_k_for_forms(refined_modes)
         Q = nevp_inputs.Q
         Q.zeroEntries()
-        fem.petsc.assemble_matrix(  # ty: ignore[possibly-missing-submodule]
-            Q, nlp.get_Q_hbt_form(active_modes), bcs=mode.bcs, diag=0.0
-        )
+        assemble_matrix(Q, nlp.get_Q_hbt_form(active_modes), bcs=mode.bcs, diag=0.0)
         Q.assemble()
         log.debug("After assembly of Q with custom sht")
 
@@ -537,7 +540,7 @@ def constant_pump_algorithm(
         minfos = [
             # The modes have to be normalized
             newtils.NewtonModeInfo(
-                k=mode.k,  # ty: ignore[invalid-argument-type]
+                k=mode.k.real,  # see check at the end of the list comprehension
                 s=s_init,
                 re_array=mode.array.real,
                 im_array=mode.array.imag,
