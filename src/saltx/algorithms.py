@@ -368,7 +368,7 @@ def _refine_modes(
         with tracer.span(f"_refine_mode[{i=}]: Solve KSP"):
             solver.solve(nlL, delta_x)
 
-        initial_x += delta_x * relaxation_parameter
+        initial_x.axpy(relaxation_parameter, delta_x)
 
         if sanity_checks:
             newtils.check_vector_real(delta_x, nmodes=nmodes, threshold=1e-15)
