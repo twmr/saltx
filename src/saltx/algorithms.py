@@ -255,7 +255,7 @@ def get_nevp_modes(
             )
         )
     Print()
-    log.info(f"NEVP solver took {time.monotonic()-t0:.1f}s")
+    log.info(f"NEVP solver took {time.monotonic() - t0:.1f}s")
     return modes
 
 

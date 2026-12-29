@@ -454,7 +454,7 @@ def test_eval_traj(system, infra):
     t_total = time.monotonic() - t0
     log.info(
         f"The eval trajectory code ({D0range.size} D0 steps) took"
-        f"{t_total:.1f}s (avg per iteration: {t_total/D0range.size:.3f}s)"
+        f"{t_total:.1f}s (avg per iteration: {t_total / D0range.size:.3f}s)"
     )
 
     fig, ax = plt.subplots()
@@ -554,10 +554,12 @@ def test_solve(system):
     else:
         bcs_dofs = fem.locate_dofs_geometrical(
             system.V,
-            lambda x: np.isclose(x[0], -system.pml_end)
-            | np.isclose(x[0], system.pml_end)
-            | np.isclose(x[1], -system.pml_end)
-            | np.isclose(x[1], system.pml_end),
+            lambda x: (
+                np.isclose(x[0], -system.pml_end)
+                | np.isclose(x[0], system.pml_end)
+                | np.isclose(x[1], -system.pml_end)
+                | np.isclose(x[1], system.pml_end)
+            ),
         )
 
         bcs = {

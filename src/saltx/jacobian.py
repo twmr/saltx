@@ -151,7 +151,7 @@ def create_salt_jacobian_block_matrix(dF_dvw: PETSc.Mat, nmodes: int = 1) -> PET
 
 def _elapsed(start: float) -> str:
     # returns elapsed time in milliseconds
-    return f"{(time.monotonic()-start)*1e3:.1f}"
+    return f"{(time.monotonic() - start) * 1e3:.1f}"
 
 
 def assemble_salt_jacobian_block_matrix(
@@ -318,6 +318,5 @@ def assemble_complex_singlemode_jacobian_matrix(
     t1 = time.monotonic()
     A.assemble()
     log.debug(
-        f"fill+assembly of complex J took {_elapsed(t0)}ms "
-        f"(assemble {_elapsed(t1)}ms)"
+        f"fill+assembly of complex J took {_elapsed(t0)}ms (assemble {_elapsed(t1)}ms)"
     )

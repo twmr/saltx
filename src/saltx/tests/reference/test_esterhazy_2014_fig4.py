@@ -177,7 +177,7 @@ def test_evaltraj(system):
     t_total = time.monotonic() - t0
     log.info(
         f"The eval trajectory code ({D0range.size} D0 steps) took"
-        f"{t_total:.1f}s (avg per iteration: {t_total/D0range.size:.3f}s)"
+        f"{t_total:.1f}s (avg per iteration: {t_total / D0range.size:.3f}s)"
     )
 
     def scatter_plot(vals, title):

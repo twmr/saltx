@@ -41,9 +41,9 @@ class Timer:
         end = time.monotonic()
         self.elapsed = end - self.start
         if self.msg:
-            self.stream(self.msg + f" - took {self.elapsed*1e3:.1f} ms")
+            self.stream(self.msg + f" - took {self.elapsed * 1e3:.1f} ms")
         else:
-            self.stream(f"elapsed time: {self.elapsed*1e3:.1f} ms")
+            self.stream(f"elapsed time: {self.elapsed * 1e3:.1f} ms")
 
 
 def main():

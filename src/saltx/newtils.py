@@ -49,9 +49,9 @@ def check_matrix_real(matrix: PETSc.Mat, nmodes: int, threshold: float = 1e-17):
     assert 2 * nmodes * (n + 1) == N
 
     _, _, array = matrix.getValuesCSR()
-    assert (
-        abs(array.imag).max() < 1e-15
-    ), f"The imag.max of a real matrix (size={N}x{N}) is {abs(array.imag).max()}"
+    assert abs(array.imag).max() < 1e-15, (
+        f"The imag.max of a real matrix (size={N}x{N}) is {abs(array.imag).max()}"
+    )
 
 
 def extract_newton_mode_infos(

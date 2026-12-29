@@ -22,7 +22,7 @@ class Span:
             if k not in ("name", "t_start", "t_end", "level")
         ]
         return (
-            f"{' '*(self.level*3)}<Span[took={self.t_end-self.t_start:.3f} s] "
+            f"{' ' * (self.level * 3)}<Span[took={self.t_end - self.t_start:.3f} s] "
             f"name={self.name!r}, {', '.join(span_params)}>"
         )
 
@@ -51,7 +51,7 @@ class Tracer:
         self._current_level -= 1
         assert self._current_level >= 0
 
-        log.info(f"#### Span took {1e3*(t1-t0):.1f} ms ({name})")
+        log.info(f"#### Span took {1e3 * (t1 - t0):.1f} ms ({name})")
 
 
 tracer = Tracer()

@@ -356,20 +356,20 @@ class NonLinearProblem:
             dsht_dky = dGk_dk(ky) * sy**2 * abs(by) ** 2
             dsht_dsy = Gk(ky) * 2 * sy * abs(by) ** 2
 
-            dF_re_dk = +(kx**2) * kxrat * Gk(kx) * dQ_dx(
-                rex, v, dsht_dky
-            ) + kx**2 * Gk(kx) * dQ_dx(rex, w, dsht_dky)
-            dF_im_dk = -(kx**2) * Gk(kx) * dQ_dx(
-                imx, v, dsht_dky
-            ) + kx**2 * kxrat * Gk(kx) * dQ_dx(imx, w, dsht_dky)
+            dF_re_dk = +(kx**2) * kxrat * Gk(kx) * dQ_dx(rex, v, dsht_dky) + kx**2 * Gk(
+                kx
+            ) * dQ_dx(rex, w, dsht_dky)
+            dF_im_dk = -(kx**2) * Gk(kx) * dQ_dx(imx, v, dsht_dky) + kx**2 * kxrat * Gk(
+                kx
+            ) * dQ_dx(imx, w, dsht_dky)
             local_dF_dk_column.extend([dF_re_dk, dF_im_dk])
 
-            dF_re_ds = kx**2 * kxrat * Gk(kx) * dQ_dx(
-                rex, v, dsht_dsy
-            ) + kx**2 * Gk(kx) * dQ_dx(rex, w, dsht_dsy)
-            dF_im_ds = -(kx**2) * Gk(kx) * dQ_dx(
-                imx, v, dsht_dsy
-            ) + kx**2 * kxrat * Gk(kx) * dQ_dx(imx, w, dsht_dsy)
+            dF_re_ds = kx**2 * kxrat * Gk(kx) * dQ_dx(rex, v, dsht_dsy) + kx**2 * Gk(
+                kx
+            ) * dQ_dx(rex, w, dsht_dsy)
+            dF_im_ds = -(kx**2) * Gk(kx) * dQ_dx(imx, v, dsht_dsy) + kx**2 * kxrat * Gk(
+                kx
+            ) * dQ_dx(imx, w, dsht_dsy)
             local_dF_ds_column.extend([dF_re_ds, dF_im_ds])
 
         def call_A_diag_block(mode_index, b, k, s, Wre, Wim):

@@ -487,7 +487,7 @@ def test_evaltraj(system, infra):
     t_total = time.monotonic() - t0
     log.info(
         f"The eval trajectory code ({pump_range.size} D0 steps) took"
-        f"{t_total:.1f}s (avg per iteration: {t_total/pump_range.size:.3f}s)",
+        f"{t_total:.1f}s (avg per iteration: {t_total / pump_range.size:.3f}s)",
     )
 
     def add_cc_evals():

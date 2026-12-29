@@ -8,6 +8,7 @@ initio laser theory".
 
 See https://link.aps.org/doi/10.1103/PhysRevA.90.023816.
 """
+
 from __future__ import annotations
 
 import dataclasses
@@ -796,8 +797,7 @@ def test_solve_multimode_D0range(system, system_quarter, D0_range):
             np.abs(ctrl_evals.imag) < real_axis_threshold
         )
         Print(
-            "Number of modes close to real axis: "
-            f"{number_of_modes_close_to_real_axis}"
+            f"Number of modes close to real axis: {number_of_modes_close_to_real_axis}"
         )
         # 2 degenerate modes (should be CW and CCW modes) are close to the real axis
         assert number_of_modes_close_to_real_axis == 2 * active_modes
@@ -961,8 +961,7 @@ def test_solve_multimode_D0range(system, system_quarter, D0_range):
             np.abs(ctrl_evals.imag) < real_axis_threshold
         )
         Print(
-            "Number of modes close to real axis: "
-            f"{number_of_modes_close_to_real_axis}"
+            f"Number of modes close to real axis: {number_of_modes_close_to_real_axis}"
         )
         # 2 degenerate modes (should be CW and CCW modes) are close to the real axis
         assert number_of_modes_close_to_real_axis == 2 * active_modes
