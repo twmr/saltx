@@ -56,6 +56,7 @@ known-first-party = ["saltx"]
 convention = "numpy"
 
 [tool.ty.src]
+include = ["src"]
 exclude = ["src/saltx/tests/**"]
 
 [tool.ty.analysis]

@@ -13,4 +13,4 @@ repos:
   hooks:
     - id: ty
       language: system
-      entry: pixi run -e dev ty check src
+      entry: pixi run -e dev ty check
