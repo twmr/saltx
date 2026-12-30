@@ -37,7 +37,7 @@ def check_vector_real(vector: PETSc.Vec, nmodes: int, threshold: float = 1e-17):
     assert 2 * nmodes * (n + 1) == N
 
     array = vector.getArray()
-    assert abs(array.imag).max() < 1e-15, (  # ty: ignore[invalid-argument-type]
+    assert abs(array.imag).max() < threshold, (  # ty: ignore[invalid-argument-type]
         f"The imag.max of a real vector (size={N}) is "
         f"{abs(array.imag).max()} (at index "  # ty: ignore[invalid-argument-type]
         f"{abs(array.imag).argmax()}) "  # ty: ignore[no-matching-overload]
@@ -50,7 +50,7 @@ def check_matrix_real(matrix: PETSc.Mat, nmodes: int, threshold: float = 1e-17):
     assert 2 * nmodes * (n + 1) == N
 
     _, _, array = matrix.getValuesCSR()
-    assert abs(array.imag).max() < 1e-15, (  # ty: ignore[invalid-argument-type]
+    assert abs(array.imag).max() < threshold, (  # ty: ignore[invalid-argument-type]
         f"The imag.max of a real matrix (size={N}x{N}) is {abs(array.imag).max()}"  # ty: ignore[invalid-argument-type]
     )
 
