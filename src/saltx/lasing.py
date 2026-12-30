@@ -680,18 +680,12 @@ class NonLinearProblem:
             bcs0 = bcs_by_block(extract_function_spaces(F_components), new_bcs)
             set_bc(matvec_coll.vec_F_petsc, bcs0)
 
-        # log.debug(f"norm F_petsc {F_petsc.norm(0)}")
-        # S b = L.sub(0)
-        # e^T b - 1 = L.sub(1)
-
         with tracer.span("update values of Vector L"):
             f_vals = matvec_coll.vec_F_petsc.getArray()
             L.setValues(range(2 * nmodes * n), f_vals.real)
             L.setValues(range(2 * nmodes * n, 2 * nmodes * (n + 1)), np.asarray(etbm1s))
 
         log.info(f"current norm of F: {L.norm(0)}")
-
-        # 1 x n
 
         mat_dF_dvw = matvec_coll.mat_dF_dvw
         with Timer(log.debug, f"ass bilinear forms {mat_dF_dvw.getSize()=}"):
