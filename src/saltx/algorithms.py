@@ -393,8 +393,8 @@ def _refine_modes(
         newton_steps.append(
             cur_k + cur_s + [correction_norm, time.monotonic() - tstart]
         )
-
-        print(f"----> Iteration {i}: Correction norm {correction_norm}")
+        log.debug(f"_refine_mode[{i=}]: {correction_norm=}")
+        Print(f"----> Iteration {i}: Correction norm {correction_norm}")
         if correction_norm < 1e-10:
             if correction_norm < 1e-16:
                 # sometimes the correction norm is 0.0 (not sure why)
