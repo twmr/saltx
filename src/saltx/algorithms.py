@@ -559,7 +559,6 @@ def constant_pump_algorithm(
             if abs(mode.k.imag) < real_axis_threshold
         ]
         assert len(minfos) == active_modes
-    raise RuntimeError("unreachable point reached")
 
 
 def newton(
