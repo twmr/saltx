@@ -16,7 +16,7 @@ class NewtonModeInfo:
     s: float
     re_array: np.ndarray
     im_array: np.ndarray
-    dof_at_maximum: int | None
+    dof_at_maximum: int
 
     @property
     def cmplx_array(self):
@@ -55,12 +55,16 @@ def check_matrix_real(matrix: PETSc.Mat, nmodes: int, threshold: float = 1e-17):
 
 
 def extract_newton_mode_infos(
-    vector: PETSc.Vec, nmodes: int, real_sanity_check=True
+    vector: PETSc.Vec,
+    nmodes: int,
+    initial_dof_at_maximum_seq: Sequence[int],
+    real_sanity_check=True,
 ) -> list[NewtonModeInfo]:
     # vector could be initial_x, delta_x
     N = vector.getSize()
     n = N // (2 * nmodes) - 1
     assert 2 * nmodes * (n + 1) == N
+    assert len(initial_dof_at_maximum_seq) == nmodes
 
     array = vector.getArray()
     if real_sanity_check:
@@ -74,7 +78,7 @@ def extract_newton_mode_infos(
     startidx_of_k_and_s = 2 * nmodes * n
     size_reim = 2 * n
     modeinfos = []
-    for i in range(nmodes):
+    for i, dof_at_maximum in enumerate(initial_dof_at_maximum_seq):
         # array containing both the real and the imaginary components of the mode with
         # index i (size: 2*n).
         real_imag_array = array[size_reim * i : size_reim * (i + 1)]
@@ -89,17 +93,20 @@ def extract_newton_mode_infos(
             re_array=real_imag_array[:n],
             im_array=real_imag_array[n:],
             # this has to be set by the caller
-            dof_at_maximum=None,
+            dof_at_maximum=dof_at_maximum,
         )
         modeinfos.append(mi)
     return modeinfos
 
 
 def extract_k_and_s(
-    vector: PETSc.Vec, nmodes: int, real_sanity_check: bool = True
+    vector: PETSc.Vec,
+    nmodes: int,
+    initial_dof_at_maximum_seq: Sequence[int],
+    real_sanity_check: bool = True,
 ) -> tuple[list[float], list[float]]:
     minfos = extract_newton_mode_infos(
-        vector, nmodes, real_sanity_check=real_sanity_check
+        vector, nmodes, initial_dof_at_maximum_seq, real_sanity_check=real_sanity_check
     )
     k = [mi.k for mi in minfos]
     s = [mi.s for mi in minfos]

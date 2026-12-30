@@ -374,14 +374,18 @@ def _refine_modes(
             newtils.check_vector_real(delta_x, nmodes=nmodes, threshold=1e-15)
 
         minfos = newtils.extract_newton_mode_infos(
-            initial_x, nmodes=nmodes, real_sanity_check=sanity_checks
+            initial_x,
+            nmodes=nmodes,
+            initial_dof_at_maximum_seq=initial_dof_at_maximum_seq,
+            real_sanity_check=sanity_checks,
         )
-        for minfo, dof_at_maximum in zip(minfos, initial_dof_at_maximum_seq):
-            minfo.dof_at_maximum = dof_at_maximum
 
         cur_k, cur_s = [mi.k for mi in minfos], [mi.s for mi in minfos]
         delta_k, delta_s = newtils.extract_k_and_s(
-            delta_x, nmodes=nmodes, real_sanity_check=sanity_checks
+            delta_x,
+            nmodes=nmodes,
+            initial_dof_at_maximum_seq=initial_dof_at_maximum_seq,
+            real_sanity_check=sanity_checks,
         )
         Print(f"DELTA k: {delta_k}, s: {delta_s}")
 
@@ -433,7 +437,7 @@ def _refine_modes(
             k=minfo.k,
             s=minfo.s,
             # D0=nlp.D0,
-            dof_at_maximum=minfo.dof_at_maximum,  # ty: ignore[invalid-argument-type]
+            dof_at_maximum=minfo.dof_at_maximum,
             converged=converged,
             setup_time=0,  # tsetup_end - tsetup_start,
             computation_time=computation_time,
