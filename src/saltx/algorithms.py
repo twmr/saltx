@@ -528,6 +528,9 @@ def constant_pump_algorithm(
             f"Number of modes close to real axis: {number_of_modes_close_to_real_axis}"
         )
 
+        # let's assume that active_modes=1 and a new mode moved up to the real axis
+        # (abs(k.imag) < real_axis_threshold). Then the assertion below fails 2 != 1.
+        # TODO support this, once there is a use-case for it
         assert number_of_modes_close_to_real_axis == active_modes
 
         # TODO add a couple of sanity checks (refined_modes vs modes)
@@ -535,8 +538,14 @@ def constant_pump_algorithm(
         number_of_modes_above_real_axis = np.sum(evals.imag > real_axis_threshold)
         Print(f"Number of modes above real axis: {number_of_modes_above_real_axis}")
         if number_of_modes_above_real_axis == 0:
+            # only when there are no other modes above the real axis we are done and
+            # have found all active lasing modes
             return refined_modes
 
+        # here we only include the modes really close to the real axis in `minfos`. In
+        # the next iteration of the while loop, we include the mode with the highest
+        # imag value (which should be > real_axis_threshold, otherwise we wouldn't have
+        # reached this branch of the code)
         minfos = [
             # The modes have to be normalized
             newtils.NewtonModeInfo(
