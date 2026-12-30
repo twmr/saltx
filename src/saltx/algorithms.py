@@ -228,7 +228,8 @@ def get_nevp_modes(
     Print(f"Number of converged eigenpairs {nconv}")
     assert nconv
 
-    x = typing.cast(PETSc.Vec, L.createVecs("right"))
+    eigenvector = typing.cast(PETSc.Vec, L.createVecs("right"))
+    eigenvector_view = typing.cast(npt.NDArray[np.complex128], eigenvector.getArray())
 
     modes = []
     Print()
@@ -236,10 +237,10 @@ def get_nevp_modes(
     Print("----------------- ------------------ ------------")
     for i in range(nconv):
         # TODO the return type of getEigenpair in the slepc repo is wrong - fix it
-        lam = typing.cast(complex, nep.getEigenpair(i, x))
+        lam = typing.cast(complex, nep.getEigenpair(i, eigenvector))
         res = nep.computeError(i)
-        mode = x.getArray().copy()
 
+        mode = eigenvector_view.copy()
         dof_at_maximum = np.abs(mode).argmax()
         val_maximum = mode[np.abs(mode).argmax()]
         Print(
@@ -268,13 +269,13 @@ def refine_modes(
     modeinfos: Sequence[newtils.NewtonModeInfo],
     bcs,
     solver,
-    nlp,
+    nlp: NonLinearProblem,
     nlA,
     nlL,
     delta_x: PETSc.Vec,
     initial_x: PETSc.Vec,
     fail_early=False,
-):
+) -> list[NEVPNonLasingModeRealK]:
     if fail_early:
         refmodes = _refine_modes(
             modeinfos,
@@ -330,16 +331,18 @@ def _refine_modes(
     modeinfos: Sequence[newtils.NewtonModeInfo],
     bcs,
     solver,
-    nlp,
+    nlp: NonLinearProblem,
     nlA,
     nlL,
     delta_x: PETSc.Vec,
     initial_x: PETSc.Vec,
     relaxation_parameter: float,
-):
+) -> list[NEVPNonLasingModeRealK]:
     nmodes = len(modeinfos)
     newtils.fill_vector_with_modeinfos(initial_x, modeinfos)
     initial_dof_at_maximum_seq = [minfo.dof_at_maximum for minfo in modeinfos]
+
+    # FIXME this function should be idempotent when the mode has already been refined
 
     # TODO maybe we should call set bcs here in nlp:
     # nlp.bcs = mode.bcs (instead of passing the bcs to assemble_*)
@@ -462,10 +465,11 @@ def constant_pump_algorithm(
     s_init: float = 1.0,
     first_mode_index: int | None = None,
     real_axis_threshold=1e-10,
-):
+) -> list[NEVPNonLasingModeRealK]:
+    """Compute all the active lasing modes (if any)"""
     modes = nevp_modes
     evals = np.asarray([mode.k for mode in modes])
-    minfos = []
+    minfos: list[newtils.NewtonModeInfo] = []
 
     active_modes = 0
     while True:
@@ -572,7 +576,7 @@ def newton(
     bcs,
     max_iterations: int = 25,
     correction_norm_threshold: float = 1e-10,
-):
+) -> NEVPNonLasingMode:
     """Upon success, ``initial_x`` contains the mode and k."""
     # TODO This newton algorithm is specific to the `NonLasingLinearProblem`. Try to
     # generalize it and use it also in refine_mode

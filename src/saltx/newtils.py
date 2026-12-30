@@ -5,10 +5,14 @@
 # SPDX-License-Identifier:    LGPL-3.0-or-later
 
 import dataclasses
+import typing
 from collections.abc import Sequence
 
 import numpy as np
+import numpy.typing as npt
 from petsc4py import PETSc
+
+from src.saltx.lasing import NonLinearProblem
 
 
 @dataclasses.dataclass(slots=True)
@@ -67,7 +71,7 @@ def extract_newton_mode_infos(
     assert 2 * nmodes * (n + 1) == N
     assert len(initial_dof_at_maximum_seq) == nmodes
 
-    array = vector.getArray()
+    array = typing.cast(npt.NDArray[np.complex128], vector.getArray())
     if real_sanity_check:
         assert abs(array.imag).max() < 1e-15, (  # ty: ignore[invalid-argument-type]
             f"The imag.max of a real vector (size={N}) is "
@@ -148,7 +152,7 @@ class NewtonMatricesAndSolver:
 
 
 def create_multimode_solvers_and_matrices(
-    nlp,
+    nlp: NonLinearProblem,
     max_nmodes: int,
 ) -> dict[int, NewtonMatricesAndSolver]:
     newton_operators = {}
@@ -159,7 +163,7 @@ def create_multimode_solvers_and_matrices(
         delta_x = nlp.create_dx(nmodes=nmodes)
         initial_x = nlp.create_dx(nmodes=nmodes)
 
-        solver = PETSc.KSP().create(nlp.mesh.comm)
+        solver = PETSc.KSP().create(nlp.mesh.comm)  # ty: ignore[invalid-argument-type]
         solver.setOperators(A)
         # Preconditioner (this has a huge impact on performance!!!)
         PC = solver.getPC()

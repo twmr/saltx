@@ -6,9 +6,11 @@
 import logging
 import numbers
 import operator
+import typing
 from typing import NamedTuple
 
 import numpy as np
+import numpy.typing as npt
 import ufl
 from dolfinx import fem
 from dolfinx.fem import bcs_by_block, extract_function_spaces
@@ -681,11 +683,13 @@ class NonLinearProblem:
             set_bc(matvec_coll.vec_F_petsc, bcs0)
 
         with tracer.span("update values of Vector L"):
-            f_vals = matvec_coll.vec_F_petsc.getArray()
+            f_vals = typing.cast(
+                npt.NDArray[np.complex128], matvec_coll.vec_F_petsc.getArray()
+            )
             L.setValues(range(2 * nmodes * n), f_vals.real)
             L.setValues(range(2 * nmodes * n, 2 * nmodes * (n + 1)), np.asarray(etbm1s))
 
-        log.info(f"current norm of F: {L.norm(0)}")
+        log.info(f"current norm of F: {L.norm(PETSc.NormType.NORM_1)}")
 
         mat_dF_dvw = matvec_coll.mat_dF_dvw
         with Timer(log.debug, f"ass bilinear forms {mat_dF_dvw.getSize()=}"):

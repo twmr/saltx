@@ -55,7 +55,7 @@ class NonLasingLinearProblem:
 
     def __init__(
         self,
-        V,
+        V: fem.FunctionSpace,
         ka,
         gt,
         # FIXME the type hints are wrong
@@ -301,7 +301,7 @@ def create_solver_and_matrices(
         for _ in range(nmodes)
     ]
 
-    solver = PETSc.KSP().create(nllp.V.mesh.comm)
+    solver = PETSc.KSP().create(nllp.V.mesh.comm)  # ty: ignore[invalid-argument-type]
     solver.setOperators(nlA)
 
     if False:
